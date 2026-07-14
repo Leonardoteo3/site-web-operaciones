@@ -1,0 +1,137 @@
+/* Animaciones de la escena "seguridad-operacional"
+   Generado por el pipeline — edítalo con /animar o a mano.
+   Cada capa está disponible como  [data-capa="nombre-base"]
+   (ej. la capa ANI_nubes--loop  →  [data-capa="nubes"]).
+   Reglas: animar solo transform / opacity / filter. */
+
+/* Envolvemos los loops ambientales para respetar prefers-reduced-motion.
+   Si el usuario prefiere menos movimiento, la escena queda estática (diseño normal). */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ───────────────────────────────────────────────────────────────
+     ANI_puntos  →  [data-capa="puntos"]
+     5 círculos decorativos flotando suavemente en bucle infinito.
+     Sin ids en el SVG → se seleccionan por :nth-of-type.
+     Distintas amplitudes / duraciones / fases (delay negativo) para
+     que el conjunto se sienta orgánico, no sincronizado.
+     Solo translate → no requiere transform-origin.
+     ─────────────────────────────────────────────────────────────── */
+  @keyframes sd-flota-a { 0%, 100% { transform: translateY(0); }        50% { transform: translateY(-9px); } }
+  @keyframes sd-flota-b { 0%, 100% { transform: translate(0, 0); }      50% { transform: translate(4px, -12px); } }
+  @keyframes sd-flota-c { 0%, 100% { transform: translate(0, 0); }      50% { transform: translate(-3px, -7px); } }
+
+  [data-capa="puntos"] circle { will-change: transform; }
+  [data-capa="puntos"] circle:nth-of-type(1) { animation: sd-flota-a  7s  ease-in-out infinite; animation-delay: -0.4s; }
+  [data-capa="puntos"] circle:nth-of-type(2) { animation: sd-flota-b  9.5s ease-in-out infinite; animation-delay: -3s;   }
+  [data-capa="puntos"] circle:nth-of-type(3) { animation: sd-flota-c  8s  ease-in-out infinite; animation-delay: -1.6s; }
+  [data-capa="puntos"] circle:nth-of-type(4) { animation: sd-flota-a  11s ease-in-out infinite; animation-delay: -6s;   }
+  [data-capa="puntos"] circle:nth-of-type(5) { animation: sd-flota-b  6.5s ease-in-out infinite; animation-delay: -2.2s; }
+
+  /* ───────────────────────────────────────────────────────────────
+     BTN_indice  →  [data-capa="indice"]
+     (a) la casita respira/rebota suave
+     (b) el fondo teal pulsa con un glow
+     (c) un borde (anillo) que se expande y se desvanece = "pulso"
+     ─────────────────────────────────────────────────────────────── */
+
+  /* (a) casita: path blanco del icono. transform-origin en la base
+     para que "crezca" desde el suelo, no desde el centro del viewBox. */
+  @keyframes sd-casa-bob {
+    0%, 100% { transform: translateY(0)    scale(1);    }
+    50%      { transform: translateY(-1.5px) scale(1.07); }
+  }
+  [data-capa="indice"] path[fill="#fff"] {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: sd-casa-bob 3s ease-in-out infinite;
+  }
+
+  /* (b) fondo teal (rect): glow que late. Solo filter → barato y Storyline-safe. */
+  @keyframes sd-indice-glow {
+    0%, 100% { filter: drop-shadow(0 0 0   rgba(51,190,200,0));   }
+    50%      { filter: drop-shadow(0 0 6px rgba(51,190,200,.65)); }
+  }
+  [data-capa="indice"] rect {
+    animation: sd-indice-glow 2.4s ease-in-out infinite;
+  }
+
+  /* (c) anillo que se desvanece: pseudo-elemento sobre el botón.
+     El wrapper cubre toda la escena (960×540) en coords de escena,
+     así que left/top/size fijos = posición exacta del botón (x40 y24 38×38).
+     Se ANIMA solo transform+opacity (left/top/size son estáticos → permitido). */
+  [data-capa="indice"]::after {
+    content: "";
+    position: absolute;
+    left: 40px; top: 24px;
+    width: 38px; height: 38px;
+    box-sizing: border-box;
+    border: 2px solid #33bec8;
+    border-radius: 12px;
+    transform-origin: center;
+    pointer-events: none;
+    animation: sd-indice-ring 2.4s ease-out infinite;
+  }
+  @keyframes sd-indice-ring {
+    0%   { transform: scale(1);   opacity: .75; }
+    70%  {                        opacity: 0;   }
+    100% { transform: scale(1.7); opacity: 0;   }
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+     BTN_anterior  →  [data-capa="anterior"]  (secuencia de entrada)
+     Estado inicial OCULTO de las 3 partes; anim.js las revela en orden:
+       pastilla (path stroke-width 2) → palabra "Volver" (g[isolation] path)
+       → flecha (path stroke-width 2.4), esta 1s tras construirse el botón.
+     Va dentro de no-preference: con reduced-motion el botón queda visible
+     y estático (no se ejecuta la secuencia en anim.js).
+     transform-box: fill-box → scale/translate en el centro de cada trazo,
+     no en el centro del viewBox 960×540.
+     ─────────────────────────────────────────────────────────────── */
+  [data-capa="anterior"] path[stroke-width="2"],
+  [data-capa="anterior"] path[stroke-width="2.4"],
+  [data-capa="anterior"] g[isolation] path {
+    opacity: 0;
+    transform-box: fill-box;
+  }
+  [data-capa="anterior"] path[stroke-width="2"]   { transform-origin: center; }        /* pastilla */
+  [data-capa="anterior"] path[stroke-width="2.4"] { transform-origin: center; }        /* flecha   */
+  [data-capa="anterior"] g[isolation] path        { transform-origin: center bottom; } /* letras   */
+
+  /* ───────────────────────────────────────────────────────────────
+     BTN_continuar  →  [data-capa="continuar"]  (secuencia de entrada)
+     Igual que BTN_anterior: pastilla (path stroke #33abb7) → palabra
+     "Continuar" (g[isolation] path) → flecha → (path stroke-width 2.4),
+     esta 1s tras construirse el botón. Revelado por anim.js.
+     ─────────────────────────────────────────────────────────────── */
+  [data-capa="continuar"] path[stroke="#33abb7"],
+  [data-capa="continuar"] path[stroke-width="2.4"],
+  [data-capa="continuar"] g[isolation] path {
+    opacity: 0;
+    transform-box: fill-box;
+  }
+  [data-capa="continuar"] path[stroke="#33abb7"]   { transform-origin: center; }        /* pastilla */
+  [data-capa="continuar"] path[stroke-width="2.4"] { transform-origin: center; }        /* flecha   */
+  [data-capa="continuar"] g[isolation] path        { transform-origin: center bottom; } /* letras   */
+
+  /* ───────────────────────────────────────────────────────────────
+     STATIC_foto  →  la foto se "construye" con triángulos.
+     anim.js crea un mosaico: N piezas triangulares con la MISMA imagen
+     de fondo (guardada una sola vez en --foto-src) recortada por clip-path
+     a triángulos distintos; al ensamblarse reconstruyen la foto. Solo se
+     anima transform+opacity de cada pieza (el clip-path es estático).
+     La imagen original se oculta durante el montaje y reaparece nítida
+     al final (handoff). Con reduced-motion nada de esto corre → foto visible.
+     ─────────────────────────────────────────────────────────────── */
+  [data-capa="foto"] image { opacity: 0; }   /* oculta hasta ensamblar el mosaico */
+
+  .sd-foto-mosaico { position: absolute; overflow: hidden; pointer-events: none; }
+  .sd-foto-tri {
+    position: absolute; inset: 0;
+    background-image: var(--foto-src);
+    background-repeat: no-repeat;
+    background-size: var(--foto-w) var(--foto-h);
+    background-position: var(--foto-x) var(--foto-y);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+}
